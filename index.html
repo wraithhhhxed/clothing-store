@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<!-- E-Commerce System (Clothing Store): UI, application 1 of 8.
+     To split: move everything inside <style> to style.css, and everything inside <script> to script.js.
+     Then use <link rel="stylesheet" href="style.css"> and <script src="script.js"></script> in the same places. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clothing Store</title>
+
+<!-- ==================== START OF style.css ==================== -->
+<style>
+/* ---------- 1. Colors, type and base ---------- */
+:root {
+  --indigo: #22335c;        /* raw denim: header, buttons, headings */
+  --indigo-deep: #17233f;
+  --wash: #c9d6e8;          /* washed denim: hero */
+  --wash-light: #edf2f8;    /* light wash: panels and product pockets */
+  --thread: #f0a92b;        /* gold jeans thread: stitching only */
+  --line: #b9c6d9;
+  --text: #1d2740;
+  --muted: #53607a;
+  --error: #a8201a;
+  --error-bg: #fdecea;
+  --success: #1c6444;
+  --success-bg: #e5f4ec;
+  --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--text); background: #fff;
+  font: 16px/1.5 var(--body);
+  min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip;
+}
+h1, h2, h3 { font-family: var(--display); font-stretch: 85%; line-height: 1.15; color: var(--indigo); margin: 0; }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.125rem; }
+p { margin: 0; }
+a { color: var(--indigo); }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid #2f6fde; outline-offset: 2px; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 2. Header and layout ---------- */
+.site-header { background: var(--indigo); color: #fff; }
+.site-header .inner {
+  max-width: 1200px; margin: 0 auto; padding: 14px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px;
+}
+.site-header::after {      /* double row of stitching, like a jeans hem */
+  content: ""; display: block; height: 7px; margin-bottom: 0;
+  border-top: 2px dashed var(--thread); border-bottom: 2px dashed var(--thread);
+  transform: translateY(-4px);
+}
+.site-header a, .site-header button.link { color: #fff; }
+.brand { font: 700 1.5rem/1 var(--display); font-stretch: 80%; text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+.site-header nav a, .site-header nav button { padding: 6px 0; text-decoration: none; }
+.site-header nav a:hover, .site-header nav button:hover, .site-header nav a[aria-current="page"] {
+  text-decoration: underline; text-decoration-color: var(--thread); text-decoration-thickness: 3px; text-underline-offset: 6px;
+}
+.site-header .account { margin-left: auto; }
+main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px 112px; flex: 1; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 24px; }
+
+/* ---------- 3. Buttons, forms and messages ---------- */
+.btn {
+  position: relative; display: inline-block; border: 0; border-radius: 6px; cursor: pointer;
+  background: var(--indigo); color: #fff; text-decoration: none; text-align: center;
+  font: 600 1rem/1.2 var(--body); padding: 15px 24px;
+}
+.btn::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--thread); border-radius: 3px; pointer-events: none; }
+.btn:hover { background: var(--indigo-deep); }
+.btn.plain { background: #fff; color: var(--indigo); border: 1.5px solid var(--indigo); padding: 9px 16px; }
+.btn.plain::after { content: none; }
+.btn.plain:hover { background: var(--wash-light); }
+.btn:disabled { opacity: .55; cursor: default; }
+button.link { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--indigo); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+label, .label { font-weight: 600; }
+.field { display: grid; gap: 5px; margin-bottom: 16px; min-width: 0; }
+input:not([type=radio]):not([type=checkbox]), select, textarea {
+  font: inherit; color: inherit; background: #fff; width: 100%; min-width: 0; min-height: 46px;
+  border: 1.5px solid #75849d; border-radius: 6px; padding: 9px 12px;
+}
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--indigo); margin: 0; flex: none; }
+.check { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; font-weight: 400; }
+fieldset { border: 0; margin: 0 0 28px; padding: 0; min-width: 0; }
+legend { font: 700 1.25rem/1.2 var(--display); font-stretch: 85%; color: var(--indigo); padding: 0; margin-bottom: 12px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 16px; }
+.auth { max-width: 420px; margin: 24px auto; }
+.auth h1 { margin-bottom: 24px; }
+.auth .btn { width: 100%; margin-bottom: 20px; }
+
+#message { position: fixed; z-index: 30; top: 16px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); }
+.message {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 12px 12px 12px 18px; border-radius: 6px; font-weight: 600; border: 1.5px solid;
+  box-shadow: 0 8px 28px rgb(23 35 63 / .25);
+}
+.message.error { color: var(--error); background: var(--error-bg); }
+.message.success { color: var(--success); background: var(--success-bg); }
+.message button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 8px; text-decoration: underline; }
+.empty { background: var(--wash-light); border-radius: 6px; padding: 40px 24px; text-align: center; }
+.empty p { margin: 6px 0 20px; }
+
+/* ---------- 4. Home and product list ---------- */
+.hero { background: var(--wash); margin: -32px calc(50% - 50vw) 48px; padding: 48px max(24px, calc(50vw - 576px)) 40px; overflow: hidden; }
+.hero-text { display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; align-items: end; margin-bottom: 36px; }
+.hero h1 { font-size: clamp(2.5rem, 6.5vw, 5rem); font-stretch: 75%; line-height: .98; max-width: 9em; text-wrap: balance; }
+.rail { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-around; border-top: 7px solid var(--indigo); border-radius: 4px; }
+.rail li { flex: 1 1 0; min-width: 0; }
+.rail a { display: block; transform-origin: 50% 0; }
+.rail .hook { display: block; width: 62%; margin: -7px auto -17%; }
+.rail img { width: 100%; }
+.rail a:hover { animation: swing .9s ease-in-out; }
+@keyframes swing { 25% { transform: rotate(3deg); } 60% { transform: rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .rail a:hover { animation: none; } }
+
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0 16px; align-items: end; margin-bottom: 8px; }
+.search { display: flex; gap: 8px; }
+.result-line { margin-bottom: 20px; display: flex; gap: 20px; align-items: center; min-height: 40px; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 36px 24px; }
+.card { display: block; text-decoration: none; color: inherit; }
+.pocket {                  /* product picture sits on a stitched back pocket */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V86L50 100L0 86Z' fill='%23edf2f8'/%3E%3Cpath d='M3 3H97V84L50 97L3 84Z' fill='none' stroke='%23f0a92b' stroke-width='2' stroke-dasharray='7 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  padding: 9% 12% 17%; margin-bottom: 12px;
+}
+.pocket img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.card:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.price { font: 700 1.125rem/1.4 var(--display); color: var(--indigo); }
+
+/* ---------- 5. Product details ---------- */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.detail .price { font-size: 1.75rem; margin: 8px 0 16px; }
+.detail .desc { margin-bottom: 28px; max-width: 60ch; }
+.options { display: flex; flex-wrap: wrap; gap: 10px; }
+.option { position: relative; font-weight: 400; }
+.option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.option span { display: flex; align-items: center; gap: 8px; min-width: 48px; min-height: 46px; justify-content: center; padding: 8px 14px; border: 1.5px solid #75849d; border-radius: 6px; }
+.option i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .35); }
+.option input:checked + span { border-color: var(--indigo); box-shadow: inset 0 0 0 2px var(--indigo); font-weight: 600; }
+.option input:focus-visible + span { outline: 3px solid #2f6fde; outline-offset: 2px; }
+.stock-line { min-height: 24px; margin-bottom: 16px; font-weight: 600; }
+.buy { display: flex; gap: 12px; align-items: end; }
+.buy .field { width: 100px; margin: 0; }
+.buy .btn { flex: 1; max-width: 280px; }
+
+/* ---------- 6. Cart, checkout and orders ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px 48px; align-items: start; }
+.panel { background: var(--wash-light); border-radius: 6px; padding: 24px; }
+.panel h2 { margin-bottom: 16px; }
+.panel .btn { width: 100%; margin-top: 16px; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines > li { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.lines > li:first-child { border-top: 1px solid var(--line); }
+.cart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 110px; gap: 8px 24px; align-items: center; }
+.cart-line .amount { text-align: right; font-weight: 600; }
+.stepper { display: flex; }
+.stepper button { width: 44px; border: 1.5px solid #75849d; background: #fff; font: 600 1.25rem/1 var(--body); color: var(--indigo); cursor: pointer; }
+.stepper button:first-child { border-radius: 6px 0 0 6px; border-right: 0; }
+.stepper button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.stepper button:disabled { color: #a3adbd; cursor: default; }
+.stepper input:not([type=radio]):not([type=checkbox]) { width: 68px; text-align: center; border-radius: 0; }
+.sum { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.sum span:last-child { text-align: right; }
+.sum.total { font-weight: 700; font-size: 1.125rem; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; }
+.choice { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 6px; margin-bottom: 8px; cursor: pointer; font-weight: 400; }
+.choice:has(input:checked) { border-color: var(--indigo); background: var(--wash-light); }
+.choice small { color: var(--muted); font-size: .9rem; }
+.subform { border-left: 3px solid var(--wash); padding-left: 20px; margin: 12px 0 28px; }
+.status { display: inline-block; font-weight: 700; font-size: .9rem; padding: 3px 10px; border-radius: 4px; background: var(--wash); color: var(--indigo); white-space: nowrap; }
+.status.Paid, .status.Delivered { background: var(--success-bg); color: var(--success); }
+.status.Cancelled, .status.Failed { background: var(--error-bg); color: var(--error); }
+.order-top { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.order-top .actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.order-body { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.track { list-style: none; display: flex; margin: 14px 0 0; padding: 0; }
+.track li { flex: 1; font-size: .85rem; color: var(--muted); padding-top: 12px; border-top: 4px dashed var(--line); padding-right: 6px; }
+.track li.done { border-top: 4px solid var(--indigo); color: var(--text); font-weight: 600; }
+
+/* ---------- 7. Admin ---------- */
+.admin-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px 48px; align-items: start; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.tabs a { padding: 10px 0; text-decoration: none; font-weight: 600; border-bottom: 4px solid transparent; }
+.tabs a[aria-current] { border-color: var(--thread); }
+.table-wrap { overflow-x: auto; margin-bottom: 32px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td form { display: flex; gap: 8px; }
+td form input:not([type=radio]):not([type=checkbox]) { width: 84px; }
+.set { display: flex; gap: 8px; align-items: end; margin-top: 12px; }
+.set .field { margin: 0; flex: 1; }
+.lookup { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-bottom: 28px; }
+
+/* ---------- 8. API log ---------- */
+#log { position: fixed; z-index: 20; right: 16px; bottom: 16px; width: min(560px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-end; }
+#log-toggle { background: #fff; border: 2px solid var(--indigo); color: var(--indigo); font: 600 .95rem/1 var(--body); border-radius: 6px; padding: 12px 16px; cursor: pointer; }
+#log-panel { width: 100%; max-height: 45vh; overflow: auto; background: #fff; border: 2px solid var(--indigo); border-radius: 6px; margin-bottom: 8px; }
+#log-panel h2 { font-size: 1rem; padding: 10px 14px; position: sticky; top: 0; background: var(--wash-light); }
+#log-panel ol { list-style: none; margin: 0; padding: 0; font-size: .875rem; }
+#log-panel li { display: grid; grid-template-columns: 84px minmax(0, 1fr) 40px; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line); }
+#log-panel .url { overflow-wrap: anywhere; }
+#log-panel .code { font-weight: 700; color: var(--success); text-align: right; }
+#log-panel .code.bad { color: var(--error); }
+#log-panel p { padding: 14px; }
+
+/* ---------- 9. Phone and tablet ---------- */
+@media (max-width: 900px) {
+  .split, .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filters .field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  h1 { font-size: 1.875rem; }
+  main { padding: 24px 16px 104px; }
+  .hero { margin-top: -24px; padding: 32px 16px 24px; }
+  .site-header .inner { padding: 12px 16px; }
+  .site-header .account { margin-left: 0; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .detail .pocket { max-width: 360px; width: 100%; margin-inline: auto; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .filters { gap: 0 10px; }
+  .filters select { padding-inline: 6px; }
+  .rail li:nth-child(n+4) { display: none; }
+  .cart-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .cart-line > :first-child { grid-column: 1 / -1; }
+  .order-top .actions { margin-left: 0; width: 100%; }
+}
+</style>
+<!-- ==================== END OF style.css ==================== -->
+</head>
+<body>
+
+<!-- ==================== PAGE STRUCTURE ==================== -->
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" id="store-name" href="#/">Clothing Store</a>
+    <nav id="nav" aria-label="Store"></nav>
+    <nav id="account" class="account" aria-label="Account"></nav>
+  </div>
+</header>
+<div id="message" role="alert"></div>
+<main id="main" tabindex="-1"></main>
+<section id="log" aria-label="API log">
+  <div id="log-panel" hidden><h2>API log, newest first</h2><div id="log-list"></div></div>
+  <button type="button" id="log-toggle" aria-expanded="false" aria-controls="log-panel">API log</button>
+</section>
+
+<!-- ==================== START OF script.js ==================== -->
+<script>
+"use strict";
+
+/* ============================================================
+   JS 1. SETTINGS
+   Change values here. Items marked CONFIRM are "[Confirm with
+   the instructor]" in the TRD. Items marked GAP are not written
+   in the TRD, so the value here is only a temporary choice.
+   ============================================================ */
+const CONFIG = {
+  STORE_NAME: "Clothing Store",
+  CURRENCY: "₱",                         // GAP: the TRD does not name a currency
+  MOCK_DELAY_MS: 80,                     // small wait so the mock feels like a real call
+
+  // One base URL per service (Section 2.4). CONFIRM: with an API Gateway, use one URL for all.
+  BASE_URL: {
+    USR: "http://localhost:5101", PRD: "http://localhost:5102", INV: "http://localhost:5103",
+    CART: "http://localhost:5104", ORD: "http://localhost:5105", PAY: "http://localhost:5106",
+    DLV: "http://localhost:5107"
+  },
+
+  LOGIN_FAILED_STATUS: 401,              // CONFIRM: Section 5.3
+  PAYMENT_SETS_ORDER_PAID: true,         // CONFIRM: Section 5.1
+  DELIVERY_UPDATES_ORDER_STATUS: true,   // CONFIRM: Section 5.1
+
+  LOW_STOCK_LIMIT: 5,                    // GAP: "low stock" has no number
+  DELIVERY_FEE: 100,                     // GAP: no fee rule
+  DELIVERY_DAYS: 3,                      // GAP: no rule for the estimated date
+  COURIERS: ["Courier A", "Courier B"],  // GAP: no courier list
+  CLEAR_CART_AFTER_CHECKOUT: true,       // GAP: not stated
+  NEW_VARIANT_CREATES_STOCK_ITEM: true,  // GAP: no endpoint creates a stock item
+  HIDE_INACTIVE_PRODUCTS: true,          // GAP: IsActive has no rule
+
+  // GAP: no endpoint returns the filter choices
+  CATEGORIES: ["Tops", "Bottoms", "Dresses", "Outerwear", "Accessories"],
+  SIZES: ["XS", "S", "M", "L", "XL", "One Size"],
+  COLORS: { White: "#ffffff", Black: "#23252b", Gray: "#a2a9b3", Navy: "#2c3f6e", Blue: "#6f9ad0",
+            Red: "#c23b3b", Pink: "#e9a5b8", Green: "#55795c", Beige: "#dcc9a6" }
+};
+
+const ROLES = { CUSTOMER: "Customer", ADMIN: "Admin" };
+const ORDER_FLOW = ["Pending", "Paid", "Shipped", "Delivered"];      // correct order
+const ORDER_STATUSES = [...ORDER_FLOW, "Cancelled"];
+const DELIVERY_FLOW = ["Preparing", "Shipped", "OutForDelivery", "Delivered"];
+const PAYMENT_METHODS = ["COD", "EWALLET", "CARD"];
+
+
+/* ============================================================
+   JS 2. SAMPLE PICTURES
+   Draws simple clothes so the file works with no internet.
+   ============================================================ */
+function drawGarment(kind, colorName) {
+  const fill = CONFIG.COLORS[colorName] || "#c9d6e8";
+  const dark = ["Black", "Navy", "Green", "Red"].includes(colorName);
+  const line = dark ? "#ffffff99" : "#22335c";
+  const sleeves = "M72 36L44 48L20 150L44 156L58 96L56 178H144L142 96L156 156L180 150L156 48L128 36";
+  const collar = '<path d="M72 36L100 54L84 70L64 41ZM128 36L100 54L116 70L136 41Z"/>';
+  const tee = '<path d="M70 38L40 50L14 92L42 108L54 92V176H146V92L158 108L186 92L160 50L130 38Q100 62 70 38Z"/><path class="s" d="M54 168H146M20 84L48 100M180 84L152 100"/>';
+  const shapes = {
+    tee: tee + '<path class="n" d="M64 41Q100 74 136 41"/>',
+    polo: tee + '<path d="M70 38L100 60L84 74L62 42ZM130 38L100 60L116 74L138 42Z"/><path class="n" d="M100 60V96M94 96H106"/>',
+    shirt: `<path d="${sleeves}L100 54Z"/>${collar}<path class="n" d="M100 54V178M112 88H134V112H112Z"/><path class="s" d="M56 170H144"/>`,
+    hoodie: `<path d="${sleeves}Q100 60 72 36Z"/><path d="M66 42Q68 12 100 12Q132 12 134 42Q100 80 66 42Z"/><path class="n" d="M78 40Q100 62 122 40M90 62V90M110 62V90M56 166H144M72 152L82 122H118L128 152Z"/>`,
+    jacket: `<path d="${sleeves}L100 54Z"/>${collar}<path class="n" d="M100 54V178M66 86H90V106L78 112L66 106ZM110 86H134V106L122 112L110 106Z"/><path class="s" d="M57 164H143M96 60V178"/>`,
+    dress: '<path d="M78 24L70 62Q80 82 73 98L42 180H158L127 98Q120 82 130 62L122 24H113Q113 54 100 54Q87 54 87 24Z"/><path class="n" d="M73 98H127M88 98L78 180M112 98L122 180"/><path class="s" d="M45 172H155"/>',
+    pants: '<path d="M62 20H138L150 184H110L100 80L90 184H50Z"/><path class="n" d="M61 34H139M100 34V78M64 58Q82 58 84 34M136 58Q118 58 116 34"/><path class="s" d="M51 176H91M109 176H149"/>',
+    shorts: '<path d="M58 44H142L160 146H108L100 98L92 146H40Z"/><path class="n" d="M56 58H144M100 58V96M58 84Q78 82 80 58M142 84Q122 82 120 58"/><path class="s" d="M42 137H93M107 137H158"/>',
+    skirt: '<path d="M68 40H132L162 164H38Z"/><path class="n" d="M65 54H135M84 54L70 164M100 54V164M116 54L130 164"/>',
+    cap: '<path d="M44 118Q44 58 100 58Q156 58 156 118Z"/><path d="M44 118H156Q190 122 188 138Q120 124 44 126Z"/><path class="n" d="M100 58Q76 80 76 118M100 58Q124 80 124 118"/>',
+    bag: '<path class="n" d="M76 82V60Q76 32 100 32Q124 32 124 60V82"/><path d="M52 76H148L156 178H44Z"/><path class="s" d="M53 86H147M46 169H154"/>'
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><style>path{fill:${fill};stroke:${dark ? "#101827" : "#22335c"};stroke-width:2.5;stroke-linejoin:round}.n,.s{fill:none;stroke:${line};stroke-width:2}.s{stroke-dasharray:5 4}</style>${shapes[kind] || shapes.tee}</svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+
+/* ============================================================
+   JS 3. MOCK DATABASE (Section 6)
+   In memory only. Reloading the page resets everything.
+   ============================================================ */
+// Demo only. The real User Service must use a secure password hash.
+function demoHash(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return "demo$" + (h >>> 0).toString(16);
+}
+
+const DB = {
+  users: [
+    { id: 1, fullName: "Maria Santos", email: "maria@mail.com", passwordHash: demoHash("Pass1234"), role: ROLES.CUSTOMER },
+    { id: 2, fullName: "Store Admin", email: "admin@mail.com", passwordHash: demoHash("Admin1234"), role: ROLES.ADMIN }
+  ],
+  addresses: [
+    { id: 1, userId: 1, line: "12 Sampaguita Street", city: "Quezon City", province: "Metro Manila", zip: "1100", isDefault: true }
+  ],
+  products: [], variants: [], stock: [], carts: [], cartItems: [],
+  orders: [], orderItems: [], payments: [], deliveries: [],
+  nextId: {}
+};
+function newId(table) {
+  const highest = DB[table].reduce((max, row) => Math.max(max, row.id), 0);
+  DB.nextId[table] = Math.max(DB.nextId[table] || 1, highest + 1);
+  return DB.nextId[table]++;
+}
+
+(function addSampleProducts() {
+  // name, category, brand, price, picture, SKU prefix, { color: [SKU part, { size: stock }] }, description
+  const samples = [
+    ["Classic White Tee", "Tops", "Basic Co", 499, "tee", "TEE", { White: ["WHT", { S: 15, M: 20, L: 12 }] }, "A plain cotton tee with a regular fit and a ribbed neck."],
+    ["Straight Leg Jeans", "Bottoms", "Indigo Works", 1499, "pants", "JEAN", { Navy: ["NVY", { S: 8, M: 14, L: 10 }], Blue: ["BLU", { M: 9, L: 6 }] }, "Mid-rise denim jeans with a straight leg and five pockets."],
+    ["Linen Midi Dress", "Dresses", "Habi Studio", 1799, "dress", "DRS-LIN", { Beige: ["BEI", { S: 6, M: 8, L: 5 }], Green: ["GRN", { S: 4, M: 7 }] }, "A light sleeveless dress with a fitted waist and a midi skirt."],
+    ["Denim Jacket", "Outerwear", "Indigo Works", 2299, "jacket", "JKT-DNM", { Blue: ["BLU", { S: 5, M: 9, L: 7 }], Black: ["BLK", { M: 4, L: 3 }] }, "A classic denim jacket with two chest pockets and a button front."],
+    ["Canvas Tote Bag", "Accessories", "Basic Co", 399, "bag", "BAG-TOTE", { Beige: ["BEI", { "One Size": 30 }], Black: ["BLK", { "One Size": 18 }] }, "A strong canvas bag with long handles for daily use."],
+    ["Classic Black Tee", "Tops", "Basic Co", 499, "tee", "TEE", { Black: ["BLK", { S: 14, M: 18, L: 11 }] }, "The same regular-fit cotton tee, in black."],
+    ["Everyday Polo", "Tops", "Basic Co", 699, "polo", "POLO", { Green: ["GRN", { M: 12, L: 9 }], Navy: ["NVY", { S: 7, M: 13, L: 8 }] }, "A soft knit polo with a two-button collar."],
+    ["Oxford Button Shirt", "Tops", "Habi Studio", 999, "shirt", "SHT-OXF", { Blue: ["BLU", { S: 6, M: 10, L: 8 }], White: ["WHT", { M: 11, L: 9 }] }, "A long-sleeve Oxford shirt with one chest pocket."],
+    ["Pullover Hoodie", "Outerwear", "Northside", 1299, "hoodie", "HOOD", { Gray: ["GRY", { S: 8, M: 15, L: 10, XL: 4 }], Red: ["RED", { M: 6, L: 5 }] }, "A warm fleece hoodie with a front pocket and drawstrings."],
+    ["Chino Shorts", "Bottoms", "Northside", 799, "shorts", "SHO-CHN", { Beige: ["BEI", { S: 9, M: 12, L: 7 }], Navy: ["NVY", { M: 10, L: 6 }] }, "Cotton chino shorts that end just above the knee."],
+    ["Pleated Skirt", "Bottoms", "Habi Studio", 899, "skirt", "SKT-PLT", { Pink: ["PNK", { XS: 5, S: 8, M: 6 }], Black: ["BLK", { S: 9, M: 7 }] }, "A knee-length skirt with soft pleats and a flat waistband."],
+    ["Boxy Pocket Tee", "Tops", "Northside", 599, "tee", "TEE-BOX", { Pink: ["PNK", { S: 7, M: 9 }], Gray: ["GRY", { M: 10, L: 8 }] }, "A loose cotton tee with a wide, short shape."],
+    ["Baseball Cap", "Accessories", "Northside", 349, "cap", "CAP", { Red: ["RED", { "One Size": 16 }], Navy: ["NVY", { "One Size": 22 }] }, "A curved-brim cotton cap with an adjustable back strap."],
+    ["Relaxed Trousers", "Bottoms", "Habi Studio", 1199, "pants", "TRS-RLX", { Black: ["BLK", { S: 6, M: 11, L: 9 }], Gray: ["GRY", { M: 8, L: 4 }] }, "Smooth trousers with a relaxed leg, for work or weekends."],
+    ["Summer Slip Dress", "Dresses", "Habi Studio", 1399, "dress", "DRS-SLP", { Pink: ["PNK", { XS: 3, S: 5, M: 6 }], Black: ["BLK", { S: 6, M: 4 }] }, "A light dress for warm days, with a simple round neck."],
+    ["Coach Jacket", "Outerwear", "Northside", 1899, "jacket", "JKT-COA", { Navy: ["NVY", { M: 2, L: 1 }], Green: ["GRN", { M: 5, L: 0 }] }, "A thin jacket for wind and light rain. Only a few are left."]
+  ];
+  const sizeCode = { "One Size": "OS" };
+  for (const [name, category, brand, price, picture, prefix, colors, description] of samples) {
+    const product = { id: newId("products"), name, description, category, brand, price,
+      imageUrl: drawGarment(picture, Object.keys(colors)[0]), isActive: true };
+    DB.products.push(product);
+    for (const [color, [code, sizes]] of Object.entries(colors)) {
+      for (const [size, quantity] of Object.entries(sizes)) {
+        const sku = `${prefix}-${code}-${sizeCode[size] || size}`;
+        DB.variants.push({ id: newId("variants"), productId: product.id, size, color, sku });
+        DB.stock.push({ sku, productId: product.id, size, color, quantity, reservedQuantity: 0 });
+      }
+    }
+  }
+})();
+
+
+/* ============================================================
+   JS 4. MOCK SERVICES (business rules, Sections 3, 5 and 8)
+   Every function returns { status, body }, like a real reply.
+   Services call each other only as listed in Section 5.1.
+   ============================================================ */
+const reply = (status, body = null) => ({ status, body });
+const fail = (status, message) => ({ status, body: { message } });   // GAP: error body format is not in the TRD
+const text = value => (value === undefined || value === null ? "" : String(value).trim());
+const same = (a, b) => text(a).toLowerCase() === text(b).toLowerCase();
+const money = value => Math.round(value * 100) / 100;
+const isQuantity = (value, min) => typeof value === "number" && Number.isInteger(value) && value >= min;
+const validEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const byId = (table, id) => DB[table].find(row => row.id === Number(id));
+
+/* ---------- User Service (5101) ---------- */
+const UserService = {
+  view: ({ id, fullName, email, role }) => ({ id, fullName, email, role }),   // never returns the password
+  register(body = {}) {
+    const fullName = text(body.fullName), email = text(body.email), password = body.password || "";
+    if (!fullName) return fail(400, "Full name is required.");
+    if (!email) return fail(400, "Email is required.");
+    if (!validEmail(email)) return fail(400, "Invalid email format.");
+    if (!text(password)) return fail(400, "Password is required.");
+    if (DB.users.some(u => same(u.email, email))) return fail(409, "Email is already used.");
+    const user = { id: newId("users"), fullName, email, passwordHash: demoHash(password), role: ROLES.CUSTOMER };
+    DB.users.push(user);
+    return reply(201, this.view(user));
+  },
+  login(body = {}) {
+    if (!text(body.email)) return fail(400, "Email is required.");
+    if (!text(body.password)) return fail(400, "Password is required.");
+    const user = DB.users.find(u => same(u.email, body.email));
+    if (!user || user.passwordHash !== demoHash(body.password)) {
+      return fail(CONFIG.LOGIN_FAILED_STATUS, "Login failed. Wrong email or password.");
+    }
+    return reply(200, this.view(user));
+  },
+  get(id) {
+    const user = byId("users", id);
+    return user ? reply(200, this.view(user)) : fail(404, "User not found.");
+  },
+  update(id, body = {}) {
+    const user = byId("users", id), fullName = text(body.fullName), email = text(body.email);
+    if (!user) return fail(404, "User not found.");
+    if (!fullName) return fail(400, "Full name is required.");
+    if (!email) return fail(400, "Email is required.");
+    if (!validEmail(email)) return fail(400, "Invalid email format.");
+    if (DB.users.some(u => u.id !== user.id && same(u.email, email))) return fail(409, "Email is already used.");
+    Object.assign(user, { fullName, email });
+    return reply(200, this.view(user));
+  },
+  addAddress(id, body = {}) {
+    const user = byId("users", id);
+    if (!user) return fail(404, "User not found.");
+    for (const [field, label] of [["line", "Street address"], ["city", "City"], ["province", "Province"], ["zip", "Zip code"]]) {
+      if (!text(body[field])) return fail(400, `${label} is required.`);
+    }
+    const isDefault = body.isDefault === true;
+    if (isDefault) DB.addresses.filter(a => a.userId === user.id).forEach(a => { a.isDefault = false; });
+    const address = { id: newId("addresses"), userId: user.id, line: text(body.line), city: text(body.city),
+      province: text(body.province), zip: text(body.zip), isDefault };
+    DB.addresses.push(address);
+    return reply(201, address);
+  },
+  addresses(id) {
+    if (!byId("users", id)) return fail(404, "User not found.");
+    return reply(200, DB.addresses.filter(a => a.userId === Number(id)));
+  },
+  deleteAddress(id, addressId) {
+    if (!byId("users", id)) return fail(404, "User not found.");
+    const index = DB.addresses.findIndex(a => a.id === Number(addressId) && a.userId === Number(id));
+    if (index < 0) return fail(404, "Address not found.");
+    DB.addresses.splice(index, 1);
+    return reply(204);
+  }
+};
+
+/* ---------- Product Service (5102) ---------- */
+const ProductService = {
+  check(body, ownId) {
+    for (const [field, label] of [["name", "Name"], ["category", "Category"], ["brand", "Brand"]]) {
+      if (!text(body[field])) return fail(400, `${label} is required.`);
+    }
+    if (body.price === undefined || body.price === null || body.price === "") return fail(400, "Price is required.");
+    if (typeof body.price !== "number" || !Number.isFinite(body.price) || body.price < 0) return fail(400, "Invalid price. Price must be greater than 0.");
+    if (money(body.price) <= 0) return fail(400, "Price must be greater than 0.");
+    if (DB.products.some(p => p.id !== ownId && same(p.name, body.name))) return fail(409, "Product name already exists.");
+    return null;
+  },
+  fields: body => ({ name: text(body.name), description: text(body.description), category: text(body.category),
+    brand: text(body.brand), price: money(body.price), imageUrl: text(body.imageUrl), isActive: body.isActive !== false }),
+  create(body = {}) {
+    const problem = this.check(body);
+    if (problem) return problem;
+    const product = { id: newId("products"), ...this.fields(body) };
+    DB.products.push(product);
+    return reply(201, product);
+  },
+  list({ category, size, color, search } = {}) {
+    return reply(200, DB.products.filter(p => {
+      if (text(category) && !same(p.category, category)) return false;
+      if (text(search) && !p.name.toLowerCase().includes(text(search).toLowerCase())) return false;
+      if (!text(size) && !text(color)) return true;
+      // One variant must match both the size and the color.
+      return DB.variants.some(v => v.productId === p.id && (!text(size) || same(v.size, size)) && (!text(color) || same(v.color, color)));
+    }));
+  },
+  get(id) {
+    const product = byId("products", id);
+    return product ? reply(200, product) : fail(404, "Product not found.");
+  },
+  update(id, body = {}) {
+    const product = byId("products", id);
+    if (!product) return fail(404, "Product not found.");
+    const merged = { ...product, ...body };
+    const problem = this.check(merged, product.id);
+    if (problem) return problem;
+    Object.assign(product, this.fields(merged));
+    return reply(200, product);
+  },
+  remove(id) {
+    const product = byId("products", id);
+    if (!product) return fail(404, "Product not found.");
+    DB.products = DB.products.filter(p => p !== product);
+    DB.variants = DB.variants.filter(v => v.productId !== product.id);
+    return reply(204);
+  },
+  addVariant(id, body = {}) {
+    const product = byId("products", id);
+    if (!product) return fail(404, "Product not found.");
+    for (const [field, label] of [["size", "Size"], ["color", "Color"], ["sku", "SKU"]]) {
+      if (!text(body[field])) return fail(400, `${label} is required.`);
+    }
+    if (DB.variants.some(v => same(v.sku, body.sku))) return fail(409, "SKU already exists.");
+    const variant = { id: newId("variants"), productId: product.id, size: text(body.size), color: text(body.color), sku: text(body.sku) };
+    DB.variants.push(variant);
+    if (CONFIG.NEW_VARIANT_CREATES_STOCK_ITEM) {
+      DB.stock = DB.stock.filter(s => !same(s.sku, variant.sku));
+      DB.stock.push({ sku: variant.sku, productId: product.id, size: variant.size, color: variant.color, quantity: 0, reservedQuantity: 0 });
+    }
+    return reply(201, variant);
+  },
+  variants(id) {
+    if (!byId("products", id)) return fail(404, "Product not found.");
+    return reply(200, DB.variants.filter(v => v.productId === Number(id)));
+  }
+};
+
+/* ---------- Inventory Service (5103) ---------- */
+const InventoryService = {
+  find: sku => DB.stock.find(s => same(s.sku, sku)),
+  available: item => item.quantity - item.reservedQuantity,
+  setStock(sku, body = {}) {
+    const item = this.find(sku);
+    if (!item) return fail(404, "SKU not found.");
+    if (!isQuantity(body.quantity, 0)) return fail(400, "Invalid quantity.");
+    item.quantity = body.quantity;
+    return reply(200, item);
+  },
+  get(sku) {
+    const item = this.find(sku);
+    return item ? reply(200, item) : fail(404, "SKU not found.");
+  },
+  list({ lowStock } = {}) {
+    return reply(200, DB.stock.filter(s => String(lowStock) !== "true" || this.available(s) <= CONFIG.LOW_STOCK_LIMIT));
+  },
+  // Checks the whole list first, so a failed request changes nothing.
+  readItems(body) {
+    const items = body && body.items;
+    if (!Array.isArray(items) || !items.length) return { problem: fail(400, "Items are required.") };
+    const totals = new Map();
+    for (const line of items) {
+      if (!line || !text(line.sku)) return { problem: fail(400, "SKU is required.") };
+      if (!isQuantity(line.quantity, 1)) return { problem: fail(400, "Invalid quantity.") };
+      const item = this.find(line.sku);
+      if (!item) return { problem: fail(404, `SKU not found: ${text(line.sku)}.`) };
+      totals.set(item, (totals.get(item) || 0) + line.quantity);
+    }
+    return { totals };
+  },
+  reserve(body) {
+    const { problem, totals } = this.readItems(body);
+    if (problem) return problem;
+    for (const [item, quantity] of totals) {
+      if (quantity > this.available(item)) return fail(409, `Not enough stock for ${item.sku}.`);
+    }
+    for (const [item, quantity] of totals) item.reservedQuantity += quantity;
+    return reply(200, [...totals.keys()]);
+  },
+  release(body) {
+    const { problem, totals } = this.readItems(body);
+    if (problem) return problem;
+    for (const [item, quantity] of totals) item.reservedQuantity = Math.max(0, item.reservedQuantity - quantity);
+    return reply(200, [...totals.keys()]);
+  }
+};
+
+/* ---------- Cart Service (5104) ---------- */
+const CartService = {
+  cart(userId) {
+    let cart = DB.carts.find(c => c.userId === Number(userId));
+    if (!cart) { cart = { id: newId("carts"), userId: Number(userId) }; DB.carts.push(cart); }
+    return cart;
+  },
+  view(userId) {
+    const cart = this.cart(userId);
+    return { ...cart, items: DB.cartItems.filter(i => i.cartId === cart.id) };
+  },
+  item(userId, sku) {
+    const cart = this.cart(userId);
+    return DB.cartItems.find(i => i.cartId === cart.id && same(i.sku, sku));
+  },
+  get(userId) { return reply(200, this.view(userId)); },
+  add(userId, body = {}) {
+    if (!text(body.sku)) return fail(400, "SKU is required.");
+    if (!isQuantity(body.quantity, 1)) return fail(400, "Invalid quantity.");
+    const stock = InventoryService.get(body.sku);
+    if (stock.status !== 200) return stock;
+    const product = ProductService.get(stock.body.productId);
+    if (product.status !== 200) return product;
+    const existing = this.item(userId, body.sku);
+    const quantity = body.quantity + (existing ? existing.quantity : 0);
+    if (quantity > InventoryService.available(stock.body)) return fail(409, "Not enough stock.");
+    if (existing) {
+      Object.assign(existing, { quantity, productName: product.body.name, price: product.body.price });
+    } else {
+      DB.cartItems.push({ cartId: this.cart(userId).id, sku: stock.body.sku, productName: product.body.name, price: product.body.price, quantity });
+    }
+    return reply(201, this.view(userId));
+  },
+  change(userId, sku, body = {}) {
+    const item = this.item(userId, sku);
+    if (!item) return fail(404, "Item not found in the cart.");
+    if (!isQuantity(body.quantity, 1)) return fail(400, "Invalid quantity.");
+    const stock = InventoryService.get(sku);
+    if (stock.status !== 200) return stock;
+    if (body.quantity > InventoryService.available(stock.body)) return fail(409, "Not enough stock.");
+    item.quantity = body.quantity;
+    return reply(200, this.view(userId));
+  },
+  remove(userId, sku) {
+    const item = this.item(userId, sku);
+    if (!item) return fail(404, "Item not found in the cart.");
+    DB.cartItems = DB.cartItems.filter(i => i !== item);
+    return reply(204);
+  },
+  clear(userId) {
+    const cart = this.cart(userId);
+    DB.cartItems = DB.cartItems.filter(i => i.cartId !== cart.id);
+    return reply(204);
+  }
+};
+
+/* ---------- Order Service (5105) ---------- */
+const OrderService = {
+  view: order => ({ ...order, items: DB.orderItems.filter(i => i.orderId === order.id) }),
+  checkout(body = {}) {
+    if (!body.userId) return fail(400, "User ID is required.");
+    if (UserService.get(body.userId).status !== 200) return fail(404, "User not found.");
+    const items = CartService.get(body.userId).body.items;
+    if (!items.length) return fail(400, "Cart is empty.");
+    if (!body.addressId) return fail(400, "Shipping address is required.");
+    const address = UserService.addresses(body.userId).body.find(a => a.id === Number(body.addressId));
+    if (!address) return fail(404, "Address not found.");
+    const reserved = InventoryService.reserve({ items: items.map(({ sku, quantity }) => ({ sku, quantity })) });
+    if (reserved.status !== 200) return reserved;
+    const order = { id: newId("orders"), userId: Number(body.userId), status: "Pending",
+      totalAmount: money(items.reduce((sum, i) => sum + i.price * i.quantity, 0)),
+      shippingAddress: `${address.line}, ${address.city}, ${address.province} ${address.zip}`,
+      createdAt: new Date().toISOString() };
+    DB.orders.push(order);
+    for (const { sku, productName, price, quantity } of items) DB.orderItems.push({ orderId: order.id, sku, productName, price, quantity });
+    if (CONFIG.CLEAR_CART_AFTER_CHECKOUT) CartService.clear(body.userId);
+    return reply(201, this.view(order));
+  },
+  get(id) {
+    const order = byId("orders", id);
+    return order ? reply(200, this.view(order)) : fail(404, "Order not found.");
+  },
+  list({ userId } = {}) { return reply(200, DB.orders.filter(o => o.userId === Number(userId)).map(this.view)); },
+  setStatus(id, body = {}) {
+    const order = byId("orders", id);
+    if (!order) return fail(404, "Order not found.");
+    if (!ORDER_STATUSES.includes(body.status)) return fail(400, "Invalid status value.");
+    const now = ORDER_FLOW.indexOf(order.status), next = ORDER_FLOW.indexOf(body.status);
+    if (now < 0 || next !== now + 1) return fail(409, `Invalid status transition: ${order.status} to ${body.status}.`);
+    order.status = body.status;
+    return reply(200, this.view(order));
+  },
+  cancel(id) {
+    const order = byId("orders", id);
+    if (!order) return fail(404, "Order not found.");
+    if (!["Pending", "Paid"].includes(order.status)) return fail(409, `Order cannot be cancelled because it is already ${order.status}.`);
+    const items = this.view(order).items.map(({ sku, quantity }) => ({ sku, quantity }));
+    const released = InventoryService.release({ items });
+    if (released.status !== 200) return released;
+    order.status = "Cancelled";
+    return reply(200, this.view(order));
+  }
+};
+
+/* ---------- Payment Service (5106) ---------- */
+const PaymentService = {
+  create(body = {}) {
+    if (!body.orderId) return fail(400, "Order ID is required.");
+    if (!PAYMENT_METHODS.includes(body.method)) return fail(400, "Invalid payment method.");
+    const found = OrderService.get(body.orderId);
+    if (found.status !== 200) return found;
+    const order = found.body;
+    if (order.status === "Cancelled") return fail(409, "Order is cancelled.");
+    if (order.status !== "Pending" || DB.payments.some(p => p.orderId === order.id && p.status === "Paid")) return fail(409, "Order is already paid.");
+    if (typeof body.amount !== "number" || money(body.amount) !== order.totalAmount) return fail(400, "Amount must equal the order total.");
+    if (CONFIG.PAYMENT_SETS_ORDER_PAID) {
+      const updated = OrderService.setStatus(order.id, { status: "Paid" });
+      if (updated.status !== 200) return updated;
+    }
+    // Simulated payment: it is always successful (FR-62).
+    const payment = { id: newId("payments"), orderId: order.id, method: body.method, amount: money(body.amount), status: "Paid", paidAt: new Date().toISOString() };
+    DB.payments.push(payment);
+    return reply(201, payment);
+  },
+  get(id) {
+    const payment = byId("payments", id);
+    return payment ? reply(200, payment) : fail(404, "Payment not found.");
+  },
+  list({ orderId } = {}) { return reply(200, DB.payments.filter(p => p.orderId === Number(orderId))); },
+  refund(id) {
+    const payment = byId("payments", id);
+    if (!payment) return fail(404, "Payment not found.");
+    if (payment.status !== "Paid") return fail(409, "Refund is not allowed because the payment is not Paid.");
+    payment.status = "Refunded";
+    return reply(200, payment);
+  }
+};
+
+/* ---------- Delivery Service (5107) ---------- */
+const DeliveryService = {
+  quote(body = {}) {
+    if (!text(body.address)) return fail(400, "Address is required.");
+    const date = new Date();
+    date.setDate(date.getDate() + CONFIG.DELIVERY_DAYS);
+    return reply(200, { fee: CONFIG.DELIVERY_FEE, estimatedDate: date.toISOString() });
+  },
+  create(body = {}) {
+    if (!body.orderId) return fail(400, "Order ID is required.");
+    if (!text(body.address)) return fail(400, "Address is required.");
+    if (!text(body.courier)) return fail(400, "Courier is required.");
+    const order = OrderService.get(body.orderId);
+    if (order.status !== 200) return order;
+    if (order.body.status === "Cancelled") return fail(403, "Order is cancelled.");
+    if (order.body.status === "Pending") return fail(403, "Order is not yet paid.");
+    const { fee, estimatedDate } = this.quote(body).body;
+    const id = newId("deliveries");
+    const delivery = { id, orderId: order.body.id, address: text(body.address), courier: text(body.courier), fee,
+      status: "Preparing", trackingNo: "TRK-" + String(100000 + id), estimatedDate };
+    DB.deliveries.push(delivery);
+    return reply(201, delivery);
+  },
+  get(id) {
+    const delivery = byId("deliveries", id);
+    return delivery ? reply(200, delivery) : fail(404, "Delivery not found.");
+  },
+  list({ orderId } = {}) { return reply(200, DB.deliveries.filter(d => d.orderId === Number(orderId))); },
+  setStatus(id, body = {}) {
+    const delivery = byId("deliveries", id);
+    if (!delivery) return fail(404, "Delivery not found.");
+    if (!DELIVERY_FLOW.includes(body.status)) return fail(400, "Invalid status value.");
+    if (DELIVERY_FLOW.indexOf(body.status) !== DELIVERY_FLOW.indexOf(delivery.status) + 1) {
+      return fail(409, `Invalid status transition: ${delivery.status} to ${body.status}.`);
+    }
+    if (CONFIG.DELIVERY_UPDATES_ORDER_STATUS && ["Shipped", "Delivered"].includes(body.status)) {
+      const order = OrderService.get(delivery.orderId).body;
+      // Skip the call when an Admin already moved the order this far.
+      if (order.status === "Cancelled" || ORDER_FLOW.indexOf(order.status) < ORDER_FLOW.indexOf(body.status)) {
+        const updated = OrderService.setStatus(delivery.orderId, { status: body.status });
+        if (updated.status !== 200) return updated;
+      }
+    }
+    delivery.status = body.status;
+    return reply(200, delivery);
+  }
+};
+
+
+/* ============================================================
+   JS 5. API FUNCTIONS (Section 7)
+   The UI may only use these. To use the real backend later,
+   change send() to use fetch() and keep the function names.
+   ============================================================ */
+const apiLog = [];
+
+function send(id, method, path, handler) {
+  const service = id.match(/API-([A-Z]+)/)[1];
+  return new Promise(resolve => setTimeout(() => {
+    const { status, body } = handler();
+    apiLog.unshift({ id, method, url: CONFIG.BASE_URL[service] + path, status });
+    if (typeof renderLog === "function") renderLog();
+    // Send a copy, so the UI can never change the mock database directly.
+    resolve({ ok: status < 400, status, body: body === null ? null : JSON.parse(JSON.stringify(body)) });
+  }, CONFIG.MOCK_DELAY_MS));
+}
+const enc = encodeURIComponent;
+function query(params) {
+  const used = Object.entries(params).filter(([, value]) => text(value) !== "");
+  return used.length ? "?" + used.map(([key, value]) => `${key}=${enc(value)}`).join("&") : "";
+}
+
+/* User Service */
+function API_USR1_register(body)                  { return send("API-USR1", "POST", "/api/auth/register", () => UserService.register(body)); }
+function API_USR2_login(body)                     { return send("API-USR2", "POST", "/api/auth/login", () => UserService.login(body)); }
+function API_USR3_getUser(id)                     { return send("API-USR3", "GET", `/api/users/${id}`, () => UserService.get(id)); }
+function API_USR4_updateUser(id, body)            { return send("API-USR4", "PUT", `/api/users/${id}`, () => UserService.update(id, body)); }
+function API_USR5_addAddress(id, body)            { return send("API-USR5", "POST", `/api/users/${id}/addresses`, () => UserService.addAddress(id, body)); }
+function API_USR6_listAddresses(id)               { return send("API-USR6", "GET", `/api/users/${id}/addresses`, () => UserService.addresses(id)); }
+function API_USR7_deleteAddress(id, addressId)    { return send("API-USR7", "DELETE", `/api/users/${id}/addresses/${addressId}`, () => UserService.deleteAddress(id, addressId)); }
+/* Product Service */
+function API_PRD1_addProduct(body)                { return send("API-PRD1", "POST", "/api/products", () => ProductService.create(body)); }
+function API_PRD2_listProducts(filters = {})      { return send("API-PRD2", "GET", "/api/products" + query(filters), () => ProductService.list(filters)); }
+function API_PRD3_getProduct(id)                  { return send("API-PRD3", "GET", `/api/products/${id}`, () => ProductService.get(id)); }
+function API_PRD4_updateProduct(id, body)         { return send("API-PRD4", "PUT", `/api/products/${id}`, () => ProductService.update(id, body)); }
+function API_PRD5_deleteProduct(id)               { return send("API-PRD5", "DELETE", `/api/products/${id}`, () => ProductService.remove(id)); }
+function API_PRD6_addVariant(id, body)            { return send("API-PRD6", "POST", `/api/products/${id}/variants`, () => ProductService.addVariant(id, body)); }
+function API_PRD7_listVariants(id)                { return send("API-PRD7", "GET", `/api/products/${id}/variants`, () => ProductService.variants(id)); }
+/* Inventory Service */
+function API_INV1_setStock(sku, body)             { return send("API-INV1", "PUT", `/api/inventory/${enc(sku)}`, () => InventoryService.setStock(sku, body)); }
+function API_INV2_getStock(sku)                   { return send("API-INV2", "GET", `/api/inventory/${enc(sku)}`, () => InventoryService.get(sku)); }
+function API_INV3_listLowStock()                  { return send("API-INV3", "GET", "/api/inventory?lowStock=true", () => InventoryService.list({ lowStock: true })); }
+function API_INV4_reserveStock(body)              { return send("API-INV4", "POST", "/api/inventory/reserve", () => InventoryService.reserve(body)); }
+function API_INV5_releaseStock(body)              { return send("API-INV5", "POST", "/api/inventory/release", () => InventoryService.release(body)); }
+/* Cart Service */
+function API_CART1_getCart(userId)                { return send("API-CART1", "GET", `/api/carts/${userId}`, () => CartService.get(userId)); }
+function API_CART2_addItem(userId, body)          { return send("API-CART2", "POST", `/api/carts/${userId}/items`, () => CartService.add(userId, body)); }
+function API_CART3_changeQuantity(userId, sku, body) { return send("API-CART3", "PUT", `/api/carts/${userId}/items/${enc(sku)}`, () => CartService.change(userId, sku, body)); }
+function API_CART4_removeItem(userId, sku)        { return send("API-CART4", "DELETE", `/api/carts/${userId}/items/${enc(sku)}`, () => CartService.remove(userId, sku)); }
+function API_CART5_clearCart(userId)              { return send("API-CART5", "DELETE", `/api/carts/${userId}`, () => CartService.clear(userId)); }
+/* Order Service */
+function API_ORD1_checkout(body)                  { return send("API-ORD1", "POST", "/api/orders", () => OrderService.checkout(body)); }
+function API_ORD2_getOrder(id)                    { return send("API-ORD2", "GET", `/api/orders/${id}`, () => OrderService.get(id)); }
+function API_ORD3_listOrders(userId)              { return send("API-ORD3", "GET", `/api/orders?userId=${enc(userId)}`, () => OrderService.list({ userId })); }
+function API_ORD4_updateOrderStatus(id, body)     { return send("API-ORD4", "PATCH", `/api/orders/${id}/status`, () => OrderService.setStatus(id, body)); }
+function API_ORD5_cancelOrder(id)                 { return send("API-ORD5", "POST", `/api/orders/${id}/cancel`, () => OrderService.cancel(id)); }
+/* Payment Service */
+function API_PAY1_createPayment(body)             { return send("API-PAY1", "POST", "/api/payments", () => PaymentService.create(body)); }
+function API_PAY2_getPayment(id)                  { return send("API-PAY2", "GET", `/api/payments/${id}`, () => PaymentService.get(id)); }
+function API_PAY3_listPayments(orderId)           { return send("API-PAY3", "GET", `/api/payments?orderId=${enc(orderId)}`, () => PaymentService.list({ orderId })); }
+function API_PAY4_refundPayment(id)               { return send("API-PAY4", "POST", `/api/payments/${id}/refund`, () => PaymentService.refund(id)); }
+/* Delivery Service */
+function API_DLV1_getQuote(body)                  { return send("API-DLV1", "POST", "/api/deliveries/quote", () => DeliveryService.quote(body)); }
+function API_DLV2_createDelivery(body)            { return send("API-DLV2", "POST", "/api/deliveries", () => DeliveryService.create(body)); }
+function API_DLV3_getDelivery(id)                 { return send("API-DLV3", "GET", `/api/deliveries/${id}`, () => DeliveryService.get(id)); }
+function API_DLV4_listDeliveries(orderId)         { return send("API-DLV4", "GET", `/api/deliveries?orderId=${enc(orderId)}`, () => DeliveryService.list({ orderId })); }
+function API_DLV5_updateDeliveryStatus(id, body)  { return send("API-DLV5", "PATCH", `/api/deliveries/${id}/status`, () => DeliveryService.setStatus(id, body)); }
+
+
+/* ============================================================
+   JS 6. UI HELPERS
+   ============================================================ */
+// What the UI remembers while the page is open (memory only).
+const state = { user: null, cart: null, filters: {}, admin: { productId: null, find: { type: "user", id: 1 } } };
+let renderNo = 0;                        // stops an old page from drawing over a new one
+let messageTimer = null;
+let nextMessage = null;
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const main = $("#main");
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const peso = value => CONFIG.CURRENCY + Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const showDate = value => new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const showDateTime = value => new Date(value).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+const statusLabel = status => (status === "OutForDelivery" ? "Out for delivery" : status);
+const badge = status => `<span class="status ${esc(status)}">${esc(statusLabel(status))}</span>`;
+const options = (list, selected) => list.map(v => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${esc(statusLabel(v))}</option>`).join("");
+const fallbackPicture = category => drawGarment({ Bottoms: "pants", Dresses: "dress", Outerwear: "jacket", Accessories: "bag" }[category] || "tee", "");
+const picture = p => `<img src="${esc(p.imageUrl || fallbackPicture(p.category))}" alt="" data-category="${esc(p.category)}">`;
+const lineTotal = items => items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+const isAdmin = () => state.user && state.user.role === ROLES.ADMIN;
+
+// If a product image link is broken, show a drawing instead.
+document.addEventListener("error", event => {
+  const img = event.target;
+  if (img.tagName === "IMG" && img.dataset.category !== undefined && !img.dataset.failed) {
+    img.dataset.failed = "yes";
+    img.src = fallbackPicture(img.dataset.category);
+  }
+}, true);
+
+function showMessage(type, message) {
+  clearTimeout(messageTimer);
+  $("#message").innerHTML = `<div class="message ${type}"><span>${esc(message)}</span><button type="button">Close</button></div>`;
+  $("#message button").onclick = hideMessage;
+  if (type === "success") messageTimer = setTimeout(hideMessage, 4000);
+}
+function hideMessage() { clearTimeout(messageTimer); $("#message").innerHTML = ""; }
+
+// Shows the service error (FR-16). Returns true when the call worked.
+function worked(result) {
+  if (result.ok) return true;
+  showMessage("error", result.body && result.body.message ? result.body.message : `Request failed (${result.status}).`);
+  return false;
+}
+
+// Locks a button while its request is running, so one click sends one request.
+async function busy(button, action) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try { await action(); } finally { button.disabled = false; }
+}
+function onSubmit(form, action) {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    busy($("button[type=submit]", form), () => action(new FormData(form)));
+  });
+}
+function go(hash, type, message) {
+  nextMessage = message ? { type, message } : null;
+  if (location.hash === hash) render(); else location.hash = hash;
+}
+function field(name, label, attrs = "", value = "") {
+  return `<div class="field"><label for="${name}">${label}</label><input id="${name}" name="${name}" value="${esc(value)}" ${attrs}></div>`;
+}
+function selectField(name, label, list, first, selected) {
+  return `<div class="field"><label for="${name}">${label}</label><select id="${name}" name="${name}">${first === null ? "" : `<option value="">${first}</option>`}${options(list, selected)}</select></div>`;
+}
+const failedPage = message => `<div class="empty"><h1>This page could not load</h1><p>${esc(message)}</p><a class="btn" href="#/products">See all products</a></div>`;
+const loginNeeded = what => `<div class="empty"><h1>Log in first</h1><p>You need an account to ${what}.</p><a class="btn" href="#/login">Log in</a></div>`;
+
+function renderHeader() {
+  const count = state.cart ? state.cart.items.reduce((sum, i) => sum + i.quantity, 0) : 0;
+  const page = location.hash.split("/")[1] || "";
+  const link = (path, label) => `<a href="#/${path}"${page === path ? ' aria-current="page"' : ""}>${label}</a>`;
+  $("#nav").innerHTML = link("products", "Products") + link("cart", count ? `Cart (${count})` : "Cart") + link("orders", "My orders") + (isAdmin() ? link("admin", "Admin") : "");
+  $("#account").innerHTML = state.user
+    ? `<span>${esc(state.user.fullName)}</span><button type="button" class="link" id="logout">Log out</button>`
+    : link("login", "Log in") + link("register", "Register");
+  if (state.user) $("#logout").onclick = () => {
+    Object.assign(state, { user: null, cart: null, filters: {}, admin: { productId: null, find: { type: "user", id: 1 } } });
+    go("#/", "success", "You are logged out.");
+  };
+}
+function setCart(cart) { state.cart = cart; renderHeader(); }
+
+
+/* ============================================================
+   JS 7. STORE PAGES
+   Each page calls only the APIs listed for it in Section 7.1.
+   ============================================================ */
+const visible = products => products.filter(p => !CONFIG.HIDE_INACTIVE_PRODUCTS || p.isActive);
+const productGrid = products => `<ul class="grid">${products.map(p => `<li><a class="card" href="#/product/${p.id}">
+  <div class="pocket">${picture(p)}</div><h3>${esc(p.name)}</h3><p class="muted">${esc(p.brand)}</p><p class="price">${peso(p.price)}</p></a></li>`).join("")}</ul>`;
+
+/* ---------- Home: PRD2 ---------- */
+async function homePage(current) {
+  const result = await API_PRD2_listProducts();
+  if (!current()) return;
+  if (!worked(result)) { main.innerHTML = failedPage(result.body.message); return; }
+  const products = visible(result.body);
+  const rail = [];                       // one product from each category hangs on the rail
+  for (const p of products) if (rail.length < 5 && !rail.some(r => r.category === p.category)) rail.push(p);
+  const hook = '<svg class="hook" viewBox="0 0 120 62" fill="none" stroke="#53607a" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M60 38V28Q72 22 70 12Q66 2 56 6M60 38L12 58M60 38L108 58"/></svg>';
+  main.innerHTML = `
+    <section class="hero">
+      <div class="hero-text"><h1>Good clothes for ordinary days</h1><a class="btn" href="#/products">See all products</a></div>
+      <ul class="rail">${rail.map(p => `<li><a href="#/product/${p.id}" aria-label="${esc(p.name)}">${hook}${picture(p)}</a></li>`).join("")}</ul>
+    </section>
+    <div class="page-head"><h2>In the store</h2></div>
+    ${products.length ? productGrid(products.slice(0, 8)) : '<div class="empty"><p>There are no products yet.</p></div>'}`;
+}
+
+/* ---------- Product List: PRD2 ---------- */
+async function productsPage(current) {
+  const f = state.filters;
+  main.innerHTML = `<div class="page-head"><h1>Products</h1></div>
+    <form id="filters" class="filters" novalidate>
+      <div class="field"><label for="search">Search by name</label><div class="search"><input id="search" name="search" type="search" value="${esc(f.search)}"><button class="btn plain" type="submit">Search</button></div></div>
+      ${selectField("category", "Category", CONFIG.CATEGORIES, "All", f.category)}
+      ${selectField("size", "Size", CONFIG.SIZES, "All", f.size)}
+      ${selectField("color", "Color", Object.keys(CONFIG.COLORS), "All", f.color)}
+    </form>
+    <div class="result-line"><span id="count" role="status"></span><button type="button" class="link" id="clear" hidden>Clear filters</button></div>
+    <div id="results"></div>`;
+  const form = $("#filters");
+  let latest = 0;
+  const load = async () => {
+    const no = ++latest;
+    state.filters = Object.fromEntries(new FormData(form));
+    const result = await API_PRD2_listProducts(state.filters);
+    if (!current() || no !== latest || !worked(result)) return;
+    const products = visible(result.body);
+    $("#count").textContent = products.length === 1 ? "1 product" : `${products.length} products`;
+    $("#clear").hidden = !Object.values(state.filters).some(text);
+    $("#results").innerHTML = products.length ? productGrid(products)
+      : '<div class="empty"><h2>No products found</h2><p>Try another name or clear the filters.</p></div>';
+  };
+  form.addEventListener("submit", event => { event.preventDefault(); load(); });
+  $$("select", form).forEach(select => select.addEventListener("change", load));
+  $("#clear").onclick = () => {
+    $("#search").value = "";
+    $$("select", form).forEach(select => { select.value = ""; });
+    load();
+    $("#search").focus();
+  };
+  await load();
+}
+
+/* ---------- Product Details: PRD3, PRD7, INV2, CART2 ---------- */
+async function productPage(current, id) {
+  const [found, list] = await Promise.all([API_PRD3_getProduct(id), API_PRD7_listVariants(id)]);
+  if (!current()) return;
+  if (!worked(found)) { main.innerHTML = failedPage(found.body.message); return; }
+  if (!worked(list)) { main.innerHTML = failedPage(list.body.message); return; }
+  const product = found.body, variants = list.body;
+  const colors = [...new Set(variants.map(v => v.color))];
+  const sizes = [...new Set(variants.map(v => v.size))].sort((a, b) => CONFIG.SIZES.indexOf(a) - CONFIG.SIZES.indexOf(b));
+  const option = (name, value, inner) => `<label class="option"><input type="radio" name="${name}" value="${esc(value)}"><span>${inner}</span></label>`;
+  main.innerHTML = `<div class="detail">
+    <div class="pocket">${picture(product)}</div>
+    <div>
+      <h1>${esc(product.name)}</h1><p class="muted">${esc(product.brand)}, ${esc(product.category)}</p>
+      <p class="price">${peso(product.price)}</p><p class="desc">${esc(product.description)}</p>
+      <form id="buy" novalidate>
+        ${variants.length ? `<fieldset><legend>Color</legend><div class="options">${colors.map(c => option("color", c, `<i style="background:${CONFIG.COLORS[c] || "transparent"}"></i>${esc(c)}`)).join("")}</div></fieldset>
+        <fieldset><legend>Size</legend><div class="options">${sizes.map(s => option("size", s, esc(s))).join("")}</div></fieldset>
+        <p class="stock-line" id="stock" role="status">Choose a size and a color to see the stock.</p>
+        <div class="buy">${field("quantity", "Quantity", 'type="number" min="1" step="1" inputmode="numeric"', 1)}<button class="btn" type="submit">Add to cart</button></div>`
+        : '<div class="empty"><p>This product has no sizes or colors yet.</p></div>'}
+      </form>
+    </div></div>`;
+  if (!variants.length) return;
+
+  const form = $("#buy");
+  const chosen = () => {
+    const data = new FormData(form);
+    return { size: data.get("size"), color: data.get("color"), variant: variants.find(v => v.size === data.get("size") && v.color === data.get("color")) };
+  };
+  const showStock = async () => {
+    const { size, color, variant } = chosen(), line = $("#stock");
+    if (!size || !color) { line.textContent = size ? "Choose a color to see the stock." : "Choose a size to see the stock."; return; }
+    if (!variant) { line.textContent = `${color} is not made in size ${size}. Choose another size or color.`; return; }
+    const stock = await API_INV2_getStock(variant.sku);
+    if (!current() || chosen().variant !== variant) return;
+    if (!worked(stock)) { line.textContent = stock.body.message; return; }
+    const left = Math.max(0, stock.body.quantity - stock.body.reservedQuantity);
+    line.textContent = left ? `${left} in stock` : "Out of stock";
+  };
+  form.addEventListener("change", event => {
+    // The sample drawings change color. Real photos stay the same.
+    const kind = event.target.name === "color" && sampleKind(product);
+    if (kind) $(".detail .pocket img").src = drawGarment(kind, event.target.value);
+    if (event.target.name !== "quantity") showStock();
+  });
+  onSubmit(form, async data => {
+    const { size, color, variant } = chosen();
+    if (!size || !color) return showMessage("error", !size && !color ? "Choose a size and a color first." : !size ? "Choose a size first." : "Choose a color first.");
+    if (!variant) return showMessage("error", `${color} is not made in size ${size}. Choose another size or color.`);
+    if (!state.user) return go("#/login", "error", "Log in to add items to your cart.");
+    const result = await API_CART2_addItem(state.user.id, { sku: variant.sku, quantity: Number(data.get("quantity")) });
+    if (!worked(result)) return;
+    setCart(result.body);
+    showMessage("success", `${product.name} was added to your cart.`);
+  });
+}
+// Finds which sample drawing a product uses, or null for a real image.
+function sampleKind(product) {
+  const kinds = ["tee", "polo", "shirt", "hoodie", "jacket", "dress", "pants", "shorts", "skirt", "cap", "bag"];
+  return kinds.find(kind => Object.keys(CONFIG.COLORS).some(color => drawGarment(kind, color) === product.imageUrl)) || null;
+}
+
+/* ---------- Cart: CART1, CART3, CART4, CART5 ---------- */
+async function cartPage(current) {
+  if (!state.user) { main.innerHTML = loginNeeded("use the cart"); return; }
+  const userId = state.user.id;
+  const load = async () => {
+    const result = await API_CART1_getCart(userId);
+    if (!state.user || state.user.id !== userId || !worked(result)) return;
+    setCart(result.body);
+    if (current()) draw();
+  };
+  const draw = () => {
+    const items = state.cart.items;
+    main.innerHTML = `<div class="page-head"><h1>Cart</h1>${items.length ? '<button type="button" class="link" id="clear-cart">Clear cart</button>' : ""}</div>
+      ${items.length ? `<div class="split"><ul class="lines">${items.map(i => `<li class="cart-line" data-sku="${esc(i.sku)}">
+          <div><h3>${esc(i.productName)}</h3><p class="muted">${esc(i.sku)}</p><p>${peso(i.price)} each</p><button type="button" class="link" data-do="remove" aria-label="Remove ${esc(i.productName)} ${esc(i.sku)}">Remove</button></div>
+          <div class="stepper"><button type="button" data-do="less" aria-label="One less"${i.quantity <= 1 ? " disabled" : ""}>−</button><input type="number" min="1" step="1" inputmode="numeric" value="${i.quantity}" aria-label="Quantity of ${esc(i.productName)} ${esc(i.sku)}"><button type="button" data-do="more" aria-label="One more">+</button></div>
+          <div class="amount">${peso(i.price * i.quantity)}</div></li>`).join("")}</ul>
+        <aside class="panel"><h2>Summary</h2><div class="sum total"><span>Total</span><span id="cart-total">${peso(lineTotal(items))}</span></div><a class="btn" href="#/checkout">Check out</a></aside></div>`
+      : `<div class="empty"><h2>Your cart is empty</h2><p>Choose a product to add it here.</p><a class="btn" href="#/products">See all products</a> <p><a href="#/checkout">Go to checkout</a></p></div>`}`;
+    if (!items.length) return;
+    $("#clear-cart").onclick = event => busy(event.currentTarget, async () => {
+      if (worked(await API_CART5_clearCart(userId))) { await load(); showMessage("success", "Your cart was cleared."); }
+    });
+    $$(".cart-line").forEach(row => {
+      const sku = row.dataset.sku, input = $("input", row), old = items.find(i => i.sku === sku).quantity;
+      let running = false;
+      const change = async quantity => {
+        if (running) return;
+        running = true;
+        const result = await API_CART3_changeQuantity(userId, sku, { quantity });
+        running = false;
+        if (!worked(result)) { input.value = old; return; }
+        hideMessage();
+        if (state.user && state.user.id === userId) setCart(result.body);
+        if (current()) draw();
+      };
+      input.addEventListener("change", () => change(Number(input.value)));
+      $("[data-do=less]", row).onclick = () => change(old - 1);
+      $("[data-do=more]", row).onclick = () => change(old + 1);
+      $("[data-do=remove]", row).onclick = event => busy(event.currentTarget, async () => {
+        if (worked(await API_CART4_removeItem(userId, sku))) { await load(); showMessage("success", "The item was removed."); }
+      });
+    });
+  };
+  await load();
+}
+
+/* ---------- Checkout: USR5, USR6, DLV1, ORD1, PAY1, DLV2 ---------- */
+async function checkoutPage(current) {
+  if (!state.user) { main.innerHTML = loginNeeded("check out"); return; }
+  const userId = state.user.id;
+  const first = await API_USR6_listAddresses(userId);
+  if (!current()) return;
+  if (!worked(first)) { main.innerHTML = failedPage(first.body.message); return; }
+  let addresses = first.body, addressId = (addresses.find(a => a.isDefault) || addresses[0] || {}).id;
+  const fullAddress = a => `${a.line}, ${a.city}, ${a.province} ${a.zip}`;
+  // Section 7.1 does not list API-CART1 here, so this uses the last cart the UI received.
+  const items = state.cart ? state.cart.items : null;
+
+  main.innerHTML = `<div class="page-head"><h1>Checkout</h1></div><div class="split"><div>
+      <fieldset><legend>Shipping address</legend><div id="addresses"></div><button type="button" class="link" id="new-address" aria-expanded="false">Add an address</button></fieldset>
+      <form id="address-form" class="subform" novalidate hidden>
+        ${field("line", "Street address", 'autocomplete="address-line1"')}
+        <div class="row">${field("city", "City", 'autocomplete="address-level2"')}${field("province", "Province", 'autocomplete="address-level1"')}${field("zip", "Zip code", 'autocomplete="postal-code" inputmode="numeric"')}</div>
+        <label class="check"><input type="checkbox" name="isDefault"> Make this my default address</label>
+        <button class="btn plain" type="submit">Save address</button>
+      </form>
+      <form id="order-form" novalidate>
+        <fieldset><legend>Courier</legend>${CONFIG.COURIERS.map((c, n) => `<label class="choice"><input type="radio" name="courier" value="${esc(c)}"${n ? "" : " checked"}>${esc(c)}</label>`).join("")}</fieldset>
+        <fieldset><legend>Payment method</legend>${[["COD", "Cash on delivery (COD)"], ["EWALLET", "E-wallet"], ["CARD", "Card"]].map(([v, l], n) => `<label class="choice"><input type="radio" name="method" value="${v}"${n ? "" : " checked"}>${l}</label>`).join("")}<p class="muted">Payments are simulated. No real money is used.</p></fieldset>
+        <button class="btn" type="submit">Place order</button>
+      </form></div>
+    <aside class="panel"><h2>Your order</h2>
+      ${items === null ? '<p><a href="#/cart">Open your cart</a> to see the items here.</p>' : items.length ? items.map(i => `<div class="sum"><span>${i.quantity} × ${esc(i.productName)}<br><small class="muted">${esc(i.sku)}</small></span><span>${peso(i.price * i.quantity)}</span></div>`).join("") + `<div class="sum total"><span>Order total</span><span>${peso(lineTotal(items))}</span></div>` : "<p>Your cart is empty.</p>"}
+      <div id="quote" role="status"></div></aside></div>`;
+
+  let quoteNo = 0;
+  const showQuote = async () => {
+    const address = addresses.find(a => a.id === addressId), no = ++quoteNo;
+    if (!address) { $("#quote").innerHTML = '<p class="muted">Add an address to see the delivery fee.</p>'; return; }
+    const quote = await API_DLV1_getQuote({ address: fullAddress(address) });
+    if (!current() || no !== quoteNo || !$("#quote") || !worked(quote)) return;
+    $("#quote").innerHTML = `<div class="sum"><span>Delivery fee</span><span>${peso(quote.body.fee)}</span></div><div class="sum"><span>Estimated delivery</span><span>${showDate(quote.body.estimatedDate)}</span></div><p class="muted">The delivery fee is not part of the order total.</p>`;
+  };
+  const drawAddresses = () => {
+    $("#addresses").innerHTML = addresses.length ? addresses.map(a => `<label class="choice"><input type="radio" name="address" value="${a.id}"${a.id === addressId ? " checked" : ""}><span>${esc(fullAddress(a))}${a.isDefault ? "<br><small>Default address</small>" : ""}</span></label>`).join("") : "<p>You have no saved address yet.</p>";
+    $$("[name=address]").forEach(radio => { radio.onchange = () => { addressId = Number(radio.value); showQuote(); }; });
+  };
+  const openForm = open => { $("#address-form").hidden = !open; $("#new-address").setAttribute("aria-expanded", open); };
+  $("#new-address").onclick = () => { openForm($("#address-form").hidden); if (!$("#address-form").hidden) $("#line").focus(); };
+  onSubmit($("#address-form"), async data => {
+    const saved = await API_USR5_addAddress(userId, { line: data.get("line"), city: data.get("city"), province: data.get("province"), zip: data.get("zip"), isDefault: data.has("isDefault") });
+    if (!worked(saved)) return;
+    const again = await API_USR6_listAddresses(userId);
+    if (!current() || !worked(again)) return;
+    addresses = again.body; addressId = saved.body.id;
+    $("#address-form").reset(); openForm(false); drawAddresses(); showQuote();
+    showMessage("success", "Address saved.");
+  });
+  onSubmit($("#order-form"), async data => {
+    const result = await API_ORD1_checkout({ userId, addressId });
+    if (!worked(result)) return;
+    if (CONFIG.CLEAR_CART_AFTER_CHECKOUT && state.cart && state.user && state.user.id === userId) setCart({ ...state.cart, items: [] });
+    if (!current()) return;
+    showMessage("success", `Order ${result.body.id} was placed.`);
+    payStep(current, result.body, data.get("method"), data.get("courier"));
+  });
+  drawAddresses();
+  openForm(!addresses.length);
+  await showQuote();
+}
+
+// Second part of Checkout: pay (PAY1), then create the delivery (DLV2).
+function payStep(current, order, method, courier) {
+  let payment = null, delivery = null;
+  const draw = () => {
+    main.innerHTML = `<div class="page-head"><h1>Order ${order.id}</h1>${badge(payment ? payment.status : order.status)}</div>
+      <div class="split"><div>
+        ${order.items.map(i => `<div class="sum"><span>${i.quantity} × ${esc(i.productName)}<br><small class="muted">${esc(i.sku)}</small></span><span>${peso(i.price * i.quantity)}</span></div>`).join("")}
+        <div class="sum total"><span>Order total</span><span>${peso(order.totalAmount)}</span></div>
+        <div class="sum"><span>Deliver to</span><span>${esc(order.shippingAddress)}</span></div></div>
+      <aside class="panel">${!payment ? `<h2>Pay for your order</h2>${selectField("method", "Payment method", PAYMENT_METHODS, null, method)}
+          <button type="button" class="btn" id="pay">Pay ${peso(order.totalAmount)}</button><p class="muted" style="margin-top:14px">Pay before you leave this page.</p>`
+        : !delivery ? `<h2>Payment received</h2><p>The delivery is not created yet.</p><button type="button" class="btn" id="deliver">Create delivery</button>`
+        : `<h2>Paid. We are preparing your order.</h2><div class="sum"><span>Tracking number</span><span>${esc(delivery.trackingNo)}</span></div><div class="sum"><span>Courier</span><span>${esc(delivery.courier)}</span></div><div class="sum"><span>Delivery status</span><span>${esc(statusLabel(delivery.status))}</span></div><div class="sum"><span>Estimated delivery</span><span>${showDate(delivery.estimatedDate)}</span></div><a class="btn" href="#/orders">See my orders</a>`}</aside></div>`;
+    const button = $("#pay") || $("#deliver");
+    if (button) button.onclick = () => busy(button, payment ? deliver : pay);
+  };
+  const pay = async () => {
+    method = $("#method").value;
+    const result = await API_PAY1_createPayment({ orderId: order.id, method, amount: order.totalAmount });
+    if (!worked(result)) return;
+    payment = result.body;
+    showMessage("success", `Order ${order.id} is paid.`);
+    await deliver();
+  };
+  const deliver = async () => {
+    const result = await API_DLV2_createDelivery({ orderId: order.id, address: order.shippingAddress, courier });
+    if (worked(result)) delivery = result.body;
+    if (current()) draw();
+  };
+  draw();
+  scrollTo(0, 0);
+}
+
+/* ---------- My Orders: ORD2, ORD3, ORD5, PAY3, DLV4 ---------- */
+function trackingHtml(deliveries) {
+  if (!deliveries.length) return "<p>No delivery yet.</p>";
+  return deliveries.map(d => `<div class="sum"><span>Tracking number</span><span>${esc(d.trackingNo)}</span></div><div class="sum"><span>Courier</span><span>${esc(d.courier)}</span></div>
+    <div class="sum"><span>Status</span><span>${esc(statusLabel(d.status))}</span></div><div class="sum"><span>Estimated delivery</span><span>${d.estimatedDate ? showDate(d.estimatedDate) : "Not set"}</span></div>
+    <ol class="track">${DELIVERY_FLOW.map((s, n) => `<li class="${n <= DELIVERY_FLOW.indexOf(d.status) ? "done" : ""}">${statusLabel(s)}</li>`).join("")}</ol>`).join("");
+}
+async function ordersPage(current) {
+  if (!state.user) { main.innerHTML = loginNeeded("see your orders"); return; }
+  const result = await API_ORD3_listOrders(state.user.id);
+  if (!current()) return;
+  if (!worked(result)) { main.innerHTML = failedPage(result.body.message); return; }
+  const orders = result.body.reverse();
+  main.innerHTML = `<div class="page-head"><h1>My orders</h1></div>${orders.length ? `<ul class="lines">${orders.map(o => `<li data-id="${o.id}"></li>`).join("")}</ul>`
+    : '<div class="empty"><h2>You have no orders yet</h2><p>Your orders appear here after checkout.</p><a class="btn" href="#/products">See all products</a></div>'}`;
+
+  const drawRow = (row, order, details) => {
+    row.innerHTML = `<div class="order-top"><h2>Order ${order.id}</h2>${badge(order.status)}<span class="muted">${showDateTime(order.createdAt)}</span><strong>${peso(order.totalAmount)}</strong>
+        <div class="actions"><button type="button" class="btn plain" data-do="view" aria-expanded="${!!details}">${details ? "Hide details" : "View details"}</button>${order.status === "Cancelled" ? "" : '<button type="button" class="btn plain" data-do="cancel">Cancel order</button>'}</div></div>
+      ${details ? `<div class="order-body"><div><h3>Items</h3>${order.items.map(i => `<div class="sum"><span>${i.quantity} × ${esc(i.productName)}<br><small class="muted">${esc(i.sku)}</small></span><span>${peso(i.price * i.quantity)}</span></div>`).join("")}</div>
+        <div><h3>Payment</h3>${details.payments.length ? details.payments.map(p => `<div class="sum"><span>${esc(p.method)}, ${peso(p.amount)}</span><span>${esc(p.status)}</span></div>`).join("") : "<p>No payment yet.</p>"}<br><h3>Address</h3><p>${esc(order.shippingAddress)}</p></div>
+        <div><h3>Delivery</h3>${trackingHtml(details.deliveries)}</div></div>` : ""}`;
+    $("[data-do=view]", row).onclick = event => details ? drawRow(row, order, null) : busy(event.currentTarget, () => open(row, order.id));
+    const cancel = $("[data-do=cancel]", row);
+    // The button stays on Shipped orders because TC-UI18 clicks it to see the error.
+    if (cancel) cancel.onclick = () => busy(cancel, async () => {
+      const done = await API_ORD5_cancelOrder(order.id);
+      if (!worked(done)) return;
+      showMessage("success", `Order ${order.id} was cancelled.`);
+      if (!current()) return;
+      if (details) await open(row, order.id); else drawRow(row, done.body, null);
+    });
+  };
+  const open = async (row, id) => {
+    const [order, payments, deliveries] = await Promise.all([API_ORD2_getOrder(id), API_PAY3_listPayments(id), API_DLV4_listDeliveries(id)]);
+    if (!current() || !worked(order) || !worked(payments) || !worked(deliveries)) return;
+    drawRow(row, order.body, { payments: payments.body, deliveries: deliveries.body });
+  };
+  $$(".lines > li").forEach(row => drawRow(row, orders.find(o => o.id === Number(row.dataset.id)), null));
+}
+
+/* ---------- Login: USR2 and Register: USR1 ---------- */
+async function loginPage() {
+  main.innerHTML = `<form class="auth" novalidate><h1>Log in</h1>
+    ${field("email", "Email", 'type="email" autocomplete="username"')}${field("password", "Password", 'type="password" autocomplete="current-password"')}
+    <button class="btn" type="submit">Log in</button><p>No account yet? <a href="#/register">Register</a></p></form>`;
+  onSubmit($(".auth"), async data => {
+    const result = await API_USR2_login({ email: data.get("email"), password: data.get("password") });
+    if (!worked(result)) return;
+    Object.assign(state, { user: result.body, cart: null });
+    go("#/", "success", `Welcome, ${result.body.fullName}.`);
+  });
+}
+async function registerPage() {
+  main.innerHTML = `<form class="auth" novalidate><h1>Register</h1>
+    ${field("fullName", "Full name", 'autocomplete="name"')}${field("email", "Email", 'type="email" autocomplete="email"')}${field("password", "Password", 'type="password" autocomplete="new-password"')}
+    <button class="btn" type="submit">Register</button><p>Already have an account? <a href="#/login">Log in</a></p></form>`;
+  onSubmit($(".auth"), async data => {
+    const result = await API_USR1_register({ fullName: data.get("fullName"), email: data.get("email"), password: data.get("password") });
+    if (worked(result)) go("#/login", "success", "Your account was created. You can log in now.");
+  });
+}
+
+
+/* ============================================================
+   JS 8. ADMIN VIEW (Admin user only)
+   Products and stock: PRD1, PRD2, PRD6, PRD7, INV1, INV2
+   Orders and deliveries: ORD2, ORD3, ORD4, DLV4, DLV5
+   ============================================================ */
+async function adminPage(current, tab) {
+  if (!isAdmin()) {
+    main.innerHTML = '<div class="empty"><h1>Admin only</h1><p>Log in with an Admin account to open this page.</p><a class="btn" href="#/login">Log in</a></div>';
+    return;
+  }
+  const onOrders = tab === "orders";
+  main.innerHTML = `<div class="page-head"><h1>Admin</h1></div><nav class="tabs" aria-label="Admin pages"><a href="#/admin"${onOrders ? "" : ' aria-current="page"'}>Products and stock</a><a href="#/admin/orders"${onOrders ? ' aria-current="page"' : ""}>Orders and deliveries</a></nav><div id="admin"></div>`;
+  await (onOrders ? adminOrders(current) : adminProducts(current));
+}
+
+async function adminProducts(current) {
+  $("#admin").innerHTML = `<div class="admin-grid">
+    <form id="add-product" class="panel" novalidate><h2>Add a product</h2>
+      ${field("name", "Name")}${field("description", "Description (optional)")}${selectField("category", "Category", CONFIG.CATEGORIES, "Choose a category")}
+      ${field("brand", "Brand")}${field("price", "Price", 'type="number" step="0.01" inputmode="decimal"')}${field("imageUrl", "Image URL (optional)", 'type="url"')}
+      <label class="check"><input type="checkbox" name="isActive" checked> Active (shown in the store)</label><button class="btn" type="submit">Add product</button></form>
+    <div><h2>Sizes, colors and stock</h2><br><div class="field"><label for="pick">Product</label><select id="pick"></select></div><div id="stock-table"></div>
+      <form id="add-variant" class="panel" novalidate><h2>Add a size and color</h2><div class="row">${selectField("size", "Size", CONFIG.SIZES, "Choose a size")}${selectField("color", "Color", Object.keys(CONFIG.COLORS), "Choose a color")}${field("sku", "SKU")}${field("quantity", "Stock", 'type="number" min="0" step="1" inputmode="numeric"', 0)}</div><button class="btn" type="submit">Add size and color</button></form></div></div>`;
+  const pick = $("#pick");
+  const loadProducts = async () => {
+    const result = await API_PRD2_listProducts();
+    if (!current() || !worked(result)) return;
+    if (!result.body.some(p => p.id === state.admin.productId)) state.admin.productId = result.body.length ? result.body[0].id : null;
+    pick.innerHTML = result.body.map(p => `<option value="${p.id}"${p.id === state.admin.productId ? " selected" : ""}>${esc(p.name)}${p.isActive ? "" : " (not active)"}</option>`).join("");
+    await loadStock();
+  };
+  const loadStock = async () => {
+    const id = state.admin.productId;
+    if (!id) return;
+    const variants = await API_PRD7_listVariants(id);
+    if (!worked(variants)) return;
+    const stocks = await Promise.all(variants.body.map(v => API_INV2_getStock(v.sku)));
+    if (!current() || id !== state.admin.productId) return;
+    $("#stock-table").innerHTML = variants.body.length ? `<div class="table-wrap"><table><thead><tr><th>SKU</th><th>Size</th><th>Color</th><th>Reserved</th><th>Stock</th></tr></thead><tbody>${variants.body.map((v, n) => `<tr>
+      <td>${esc(v.sku)}</td><td>${esc(v.size)}</td><td>${esc(v.color)}</td>${stocks[n].ok ? `<td>${stocks[n].body.reservedQuantity}</td><td><form data-sku="${esc(v.sku)}" novalidate><input name="quantity" type="number" min="0" step="1" value="${stocks[n].body.quantity}" aria-label="Stock of ${esc(v.sku)}"><button class="btn plain" type="submit">Set</button></form></td>` : `<td colspan="2">${esc(stocks[n].body.message)}</td>`}</tr>`).join("")}</tbody></table></div>`
+      : '<p style="margin-bottom:24px">This product has no sizes or colors yet. Add the first one below.</p>';
+    $$("#stock-table form").forEach(form => onSubmit(form, async data => {
+      const value = text(data.get("quantity"));
+      const result = await API_INV1_setStock(form.dataset.sku, { quantity: value === "" ? null : Number(value) });
+      if (worked(result)) showMessage("success", `Stock of ${form.dataset.sku} is now ${result.body.quantity}.`);
+    }));
+  };
+  pick.onchange = () => { state.admin.productId = Number(pick.value); loadStock(); };
+  onSubmit($("#add-product"), async data => {
+    const price = text(data.get("price"));
+    const result = await API_PRD1_addProduct({ name: data.get("name"), description: data.get("description"), category: data.get("category"), brand: data.get("brand"),
+      price: price === "" ? null : Number(price), imageUrl: data.get("imageUrl"), isActive: data.has("isActive") });
+    if (!worked(result)) return;
+    state.admin.productId = result.body.id;
+    if (!current()) return;
+    $("#add-product").reset();
+    await loadProducts();
+    showMessage("success", `${result.body.name} was added. Now add its sizes and colors.`);
+  });
+  onSubmit($("#add-variant"), async data => {
+    const id = state.admin.productId, value = text(data.get("quantity"));
+    const added = await API_PRD6_addVariant(id, { size: data.get("size"), color: data.get("color"), sku: data.get("sku") });
+    if (!worked(added)) return;
+    const stock = await API_INV1_setStock(added.body.sku, { quantity: value === "" ? null : Number(value) });
+    if (current()) { $("#add-variant").reset(); await loadStock(); }
+    if (stock.ok) showMessage("success", `${added.body.sku} was added.`);
+    else showMessage("error", `${added.body.sku} was added, but its stock was not set: ${stock.body.message}`);
+  });
+  await loadProducts();
+}
+
+async function adminOrders(current) {
+  const find = state.admin.find;
+  $("#admin").innerHTML = `<div class="lookup"><form data-type="user" class="set" novalidate>${field("userId", "User ID", 'type="number" min="1"', find.type === "user" ? find.id : "")}<button class="btn plain" type="submit">Show orders</button></form>
+    <form data-type="order" class="set" novalidate>${field("orderId", "Order ID", 'type="number" min="1"', find.type === "order" ? find.id : "")}<button class="btn plain" type="submit">Find order</button></form></div><div id="found"></div>`;
+  let latest = 0;
+  const load = async () => {
+    const no = ++latest, { type, id } = state.admin.find;
+    const result = type === "user" ? await API_ORD3_listOrders(id) : await API_ORD2_getOrder(id);
+    if (!current() || no !== latest) return;
+    if (!worked(result)) { $("#found").innerHTML = ""; return; }
+    const orders = type === "user" ? result.body.reverse() : [result.body];
+    const deliveries = await Promise.all(orders.map(o => API_DLV4_listDeliveries(o.id)));
+    if (!current() || no !== latest) return;
+    const setForm = (kind, id, label, list, now) => `<form class="set" data-kind="${kind}" data-id="${id}" novalidate><div class="field"><label for="${kind}-${id}">${label}</label><select id="${kind}-${id}" name="status">${options(list, list[Math.min(list.indexOf(now) + 1, list.length - 1)])}</select></div><button class="btn plain" type="submit">Update</button></form>`;
+    $("#found").innerHTML = orders.length ? `<ul class="lines">${orders.map((o, n) => `<li><div class="order-top"><h2>Order ${o.id}</h2>${badge(o.status)}<span class="muted">User ${o.userId}, ${showDateTime(o.createdAt)}</span><strong>${peso(o.totalAmount)}</strong></div>
+      <div class="order-body"><div><h3>Order status</h3>${o.status === "Cancelled" ? "<p>This order is cancelled.</p>" : setForm("order", o.id, "Change to", ORDER_FLOW, o.status)}</div>
+      ${deliveries[n].body.length ? deliveries[n].body.map(d => `<div><h3>Delivery ${d.id}: ${esc(statusLabel(d.status))}</h3><p class="muted">${esc(d.trackingNo)}, ${esc(d.courier)}</p>${setForm("delivery", d.id, "Change to", DELIVERY_FLOW, d.status)}</div>`).join("") : "<div><h3>Delivery</h3><p>No delivery yet. It is created after payment.</p></div>"}</div></li>`).join("")}</ul>`
+      : `<div class="empty"><h2>No orders found</h2><p>User ${esc(id)} has no orders.</p></div>`;
+    $$("#found form").forEach(form => onSubmit(form, async data => {
+      const status = data.get("status"), isOrder = form.dataset.kind === "order";
+      const changed = isOrder ? await API_ORD4_updateOrderStatus(form.dataset.id, { status }) : await API_DLV5_updateDeliveryStatus(form.dataset.id, { status });
+      if (!worked(changed)) return;
+      showMessage("success", `${isOrder ? "Order" : "Delivery"} ${form.dataset.id} is now ${statusLabel(status)}.`);
+      if (current()) await load();
+    }));
+  };
+  $$(".lookup form").forEach(form => onSubmit(form, async data => {
+    const type = form.dataset.type, id = text(data.get(type + "Id"));
+    if (!id) return showMessage("error", type === "user" ? "Type a user ID first." : "Type an order ID first.");
+    state.admin.find = { type, id };
+    hideMessage();
+    await load();
+  }));
+  await load();
+}
+
+
+/* ============================================================
+   JS 9. API LOG PANEL (for the demo)
+   ============================================================ */
+function renderLog() {
+  const open = !$("#log-panel").hidden;
+  $("#log-toggle").textContent = open ? "Close API log" : `API log (${apiLog.length})`;
+  $("#log-toggle").setAttribute("aria-expanded", open);
+  if (!open) return;
+  $("#log-list").innerHTML = apiLog.length ? `<ol>${apiLog.map(c => `<li><strong>${c.id}</strong><span class="url">${c.method} ${esc(c.url)}</span><span class="code${c.status >= 400 ? " bad" : ""}">${c.status}</span></li>`).join("")}</ol>` : "<p>No calls yet.</p>";
+}
+$("#log-toggle").onclick = () => { $("#log-panel").hidden = !$("#log-panel").hidden; renderLog(); };
+
+
+/* ============================================================
+   JS 10. PAGE ROUTER AND START
+   ============================================================ */
+const PAGES = {
+  "": ["Home", homePage], products: ["Products", productsPage], product: ["Product", productPage], cart: ["Cart", cartPage],
+  checkout: ["Checkout", checkoutPage], orders: ["My orders", ordersPage], login: ["Log in", loginPage], register: ["Register", registerPage], admin: ["Admin", adminPage]
+};
+async function render() {
+  const no = ++renderNo;
+  const [, name = "", part] = location.hash.split("/");
+  const [title, page] = Object.hasOwn(PAGES, name) ? PAGES[name] : PAGES[""];
+  document.title = `${title} | ${CONFIG.STORE_NAME}`;
+  hideMessage();
+  if (nextMessage) { showMessage(nextMessage.type, nextMessage.message); nextMessage = null; }
+  renderHeader();
+  main.innerHTML = '<p class="muted">Loading…</p>';
+  scrollTo(0, 0);
+  await page(() => no === renderNo, part);
+  if (no === renderNo && no > 1) main.focus({ preventScroll: true });
+}
+$("#store-name").textContent = CONFIG.STORE_NAME;
+window.addEventListener("hashchange", render);
+renderLog();
+render();
+</script>
+<!-- ==================== END OF script.js ==================== -->
+</body>
+</html>
